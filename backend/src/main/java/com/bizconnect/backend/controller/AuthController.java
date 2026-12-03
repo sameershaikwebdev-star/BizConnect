@@ -1,0 +1,36 @@
+package com.bizconnect.backend.controller;
+
+import com.bizconnect.backend.dto.AuthResponse;
+import com.bizconnect.backend.dto.LoginRequest;
+import com.bizconnect.backend.dto.RegisterRequest;
+import com.bizconnect.backend.service.UserService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/auth")
+@RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:5173")
+public class AuthController {
+
+    private final UserService userService;
+
+    @PostMapping("/register")
+    public ResponseEntity<AuthResponse> register(
+            @RequestBody RegisterRequest request) {
+
+        return ResponseEntity.ok(
+                userService.register(request)
+        );
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(
+            @RequestBody LoginRequest request) {
+
+        return ResponseEntity.ok(
+                userService.login(request)
+        );
+    }
+}
