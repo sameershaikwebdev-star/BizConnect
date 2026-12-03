@@ -39,10 +39,11 @@ public class UserServiceImpl implements UserService {
             );
         }
 
-        if (request.getRole() == null) {
+        if (request.getRole() != com.bizconnect.backend.entity.Role.RETAILER &&
+                request.getRole() != com.bizconnect.backend.entity.Role.WHOLESALER) {
 
             throw new RuntimeException(
-                    "Role is required"
+                    "Choose a retailer or wholesaler role"
             );
         }
 

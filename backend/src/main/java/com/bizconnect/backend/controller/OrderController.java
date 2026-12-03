@@ -12,7 +12,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/orders")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = "${app.frontend-origin:http://localhost:5173}")
 public class OrderController {
 
     private final OrderService orderService;
