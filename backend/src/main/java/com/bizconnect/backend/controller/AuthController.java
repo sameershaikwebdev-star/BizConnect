@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "${app.frontend-origin:http://localhost:5173}")
+
 public class AuthController {
 
     private final UserService userService;

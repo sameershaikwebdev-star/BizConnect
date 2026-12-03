@@ -16,6 +16,7 @@ public class ProductResponse {
     private Integer quantity;
     private String category;
     private String location;
+    private String imageUrl;
 
     private Long supplierId;
     private String supplierName;

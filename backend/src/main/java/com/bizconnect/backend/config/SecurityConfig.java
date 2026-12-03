@@ -13,6 +13,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
@@ -22,10 +23,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    @org.springframework.beans.factory.annotation.Value("${app.frontend-origin:http://localhost:5173}")
-    private String frontendOrigin;
-
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    @Value("${app.frontend-origin:http://localhost:5173}")
+    private String frontendOrigins;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -77,7 +78,17 @@ public class SecurityConfig {
                                 "/api/products/**"
                         ).permitAll()
 
-                        // Wholesaler product management
+                        // Wholesaler product management and image uploads
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/products/*/image"
+                        ).hasRole("WHOLESALER")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/products/*/image"
+                        ).hasRole("WHOLESALER")
+
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/products"
@@ -154,7 +165,10 @@ public class SecurityConfig {
                 new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of(frontendOrigin)
+                java.util.Arrays.stream(frontendOrigins.split(","))
+                        .map(String::trim)
+                        .filter(origin -> !origin.isEmpty())
+                        .toList()
         );
 
         configuration.setAllowedMethods(

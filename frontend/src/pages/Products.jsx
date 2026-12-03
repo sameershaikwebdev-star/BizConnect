@@ -454,7 +454,15 @@ export default function Products() {
             >
 
                 <div className="market-product-image">
-                    <Package size={30} />
+                    {product.imageUrl ? (
+                        <img
+                            src={product.imageUrl}
+                            alt={product.name}
+                            loading="lazy"
+                        />
+                    ) : (
+                        <Package size={30} />
+                    )}
                 </div>
 
 

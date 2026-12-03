@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.io.IOException;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +21,7 @@ public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
+    private final ProductImageStorageService imageStorage;
 
     @Override
     public ProductResponse createProduct(ProductRequest request) {
@@ -167,6 +169,14 @@ public class ProductServiceImpl implements ProductService {
         }
 
         productRepository.delete(product);
+
+        if (product.getImagePublicId() != null) {
+            try {
+                imageStorage.delete(product.getImagePublicId());
+            } catch (IOException ignored) {
+                // Product deletion must not be blocked by a temporary storage cleanup failure.
+            }
+        }
     }
 
     private void validateProduct(ProductRequest request) {
@@ -213,6 +223,7 @@ public class ProductServiceImpl implements ProductService {
                 .quantity(product.getQuantity())
                 .category(product.getCategory())
                 .location(product.getLocation())
+                .imageUrl(product.getImageUrl())
                 .supplierId(supplier.getId())
                 .supplierName(supplier.getName())
                 .businessName(supplier.getBusinessName())

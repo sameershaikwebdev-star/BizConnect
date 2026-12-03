@@ -12,6 +12,8 @@ import {
     Loader2,
     AlertCircle,
     RefreshCw,
+    ImagePlus,
+    Image as ImageIcon,
 } from "lucide-react";
 
 import AppShell from "../components/AppShell";
@@ -62,6 +64,16 @@ export default function WholesalerProducts() {
     const [editingProduct, setEditingProduct] = useState(null);
 
     const [form, setForm] = useState(EMPTY_FORM);
+    const [selectedImage, setSelectedImage] = useState(null);
+    const [imagePreview, setImagePreview] = useState("");
+
+    useEffect(() => {
+        return () => {
+            if (imagePreview.startsWith("blob:")) {
+                URL.revokeObjectURL(imagePreview);
+            }
+        };
+    }, [imagePreview]);
 
     const loadProducts = async () => {
         if (!user?.id) {
@@ -157,6 +169,8 @@ export default function WholesalerProducts() {
     const openAddModal = () => {
         setEditingProduct(null);
         setForm(EMPTY_FORM);
+        setSelectedImage(null);
+        setImagePreview("");
         setError("");
         setSuccess("");
         setShowModal(true);
@@ -165,6 +179,8 @@ export default function WholesalerProducts() {
     const openEditModal = (product) => {
         setEditingProduct(product);
 
+        setSelectedImage(null);
+        setImagePreview(product.imageUrl || "");
         setForm({
             name: product.name || "",
             description: product.description || "",
@@ -185,6 +201,30 @@ export default function WholesalerProducts() {
         setShowModal(false);
         setEditingProduct(null);
         setForm(EMPTY_FORM);
+        setSelectedImage(null);
+        setImagePreview("");
+    };
+
+    const handleImageChange = (event) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+        if (!allowedTypes.includes(file.type)) {
+            setError("Choose a JPG, PNG or WebP image.");
+            event.target.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setError("Image must be 5 MB or smaller.");
+            event.target.value = "";
+            return;
+        }
+
+        setError("");
+        setSelectedImage(file);
+        setImagePreview(URL.createObjectURL(file));
     };
 
     const handleChange = (event) => {
@@ -251,22 +291,49 @@ export default function WholesalerProducts() {
         setSaving(true);
 
         try {
-            if (editingProduct) {
-                await api.put(
-                    `/products/${editingProduct.id}`,
-                    payload
-                );
+            const productResponse = editingProduct
+                ? await api.put(`/products/${editingProduct.id}`, payload)
+                : await api.post("/products", payload);
 
-                setSuccess("Product updated successfully.");
-            } else {
-                await api.post("/products", payload);
+            const savedProduct = productResponse.data;
 
-                setSuccess("Product added successfully.");
+            if (selectedImage) {
+                const imageData = new FormData();
+                imageData.append("file", selectedImage);
+
+                try {
+                    await api.post(
+                        `/products/${savedProduct.id}/image`,
+                        imageData,
+                        { headers: { "Content-Type": "multipart/form-data" } }
+                    );
+                } catch (imageError) {
+                    console.error("Product image upload failed:", imageError);
+                    setShowModal(false);
+                    setEditingProduct(null);
+                    setForm(EMPTY_FORM);
+                    setSelectedImage(null);
+                    setImagePreview("");
+                    await loadProducts();
+                    setError(
+                        imageError?.response?.data?.message ||
+                        "Product details were saved, but the image upload failed. Open Edit Product to retry the image upload."
+                    );
+                    return;
+                }
             }
+
+            setSuccess(
+                editingProduct
+                    ? "Product updated successfully."
+                    : "Product added successfully."
+            );
 
             setShowModal(false);
             setEditingProduct(null);
             setForm(EMPTY_FORM);
+            setSelectedImage(null);
+            setImagePreview("");
 
             await loadProducts();
         } catch (err) {
@@ -535,7 +602,11 @@ export default function WholesalerProducts() {
                                             <td>
                                                 <div className="management-product-name">
                                                     <div className="management-product-icon">
-                                                        <Package size={19} />
+                                                        {product.imageUrl ? (
+                                                            <img src={product.imageUrl} alt={product.name} />
+                                                        ) : (
+                                                            <Package size={19} />
+                                                        )}
                                                     </div>
 
                                                     <div>
@@ -652,7 +723,11 @@ export default function WholesalerProducts() {
                                     >
                                         <div className="mobile-product-heading">
                                             <div className="management-product-icon">
-                                                <Package size={19} />
+                                                {product.imageUrl ? (
+                                                    <img src={product.imageUrl} alt={product.name} />
+                                                ) : (
+                                                    <Package size={19} />
+                                                )}
                                             </div>
 
                                             <div>
@@ -814,6 +889,37 @@ export default function WholesalerProducts() {
                                         rows={4}
                                         maxLength={1000}
                                     />
+                                </div>
+
+                                <div className="form-field full">
+                                    <label htmlFor="product-image">
+                                        Product Image (JPG, PNG or WebP · max 5 MB)
+                                    </label>
+                                    <div className="product-image-upload">
+                                        <div className="product-image-preview">
+                                            {imagePreview ? (
+                                                <img src={imagePreview} alt="Product preview" />
+                                            ) : (
+                                                <ImageIcon size={32} />
+                                            )}
+                                        </div>
+                                        <div className="product-image-upload-controls">
+                                            <input
+                                                id="product-image"
+                                                type="file"
+                                                accept="image/jpeg,image/png,image/webp"
+                                                onChange={handleImageChange}
+                                                disabled={saving}
+                                            />
+                                            <small>
+                                                {selectedImage
+                                                    ? selectedImage.name
+                                                    : editingProduct?.imageUrl
+                                                        ? "Choose a new image to replace the current one."
+                                                        : "Choose a clear product photo. Retailers will see this image."}
+                                            </small>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div className="form-row">

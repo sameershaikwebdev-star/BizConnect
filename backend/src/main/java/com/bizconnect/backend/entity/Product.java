@@ -32,6 +32,12 @@ public class Product {
 
     private String location;
 
+    @Column(name = "image_url", length = 2048)
+    private String imageUrl;
+
+    @Column(name = "image_public_id", length = 255)
+    private String imagePublicId;
+
     @ManyToOne
     @JoinColumn(name = "supplier_id", nullable = false)
     private User supplier;

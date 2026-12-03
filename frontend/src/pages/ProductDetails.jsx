@@ -552,7 +552,14 @@ export default function ProductDetails() {
                     <section className="product-details-main">
 
                         <div className="product-details-image">
-                            <Package size={64} />
+                            {product.imageUrl ? (
+                                <img
+                                    src={product.imageUrl}
+                                    alt={product.name}
+                                />
+                            ) : (
+                                <Package size={64} />
+                            )}
                         </div>
 
 

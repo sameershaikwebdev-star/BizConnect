@@ -13831,3 +13831,82 @@ a {
     }
 
 }
+
+/* Product image upload and display */
+.market-product-image img,
+.product-details-image img,
+.management-product-icon img,
+.product-image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.market-product-image img {
+    padding: 12px;
+}
+
+.product-details-image img {
+    padding: 20px;
+}
+
+.management-product-icon {
+    overflow: hidden;
+}
+
+.management-product-icon img {
+    object-fit: cover;
+}
+
+.product-image-upload {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    border: 1px dashed var(--bc-border-dark, #cbd5e1);
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.product-image-preview {
+    width: 112px;
+    height: 96px;
+    flex: 0 0 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 8px;
+    color: #8793a3;
+    background: #e9eef3;
+}
+
+.product-image-preview img {
+    object-fit: contain;
+}
+
+.product-image-upload-controls {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.product-image-upload-controls input {
+    max-width: 100%;
+    font-size: 12px;
+}
+
+.product-image-upload-controls small {
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+@media (max-width: 520px) {
+    .product-image-upload {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
